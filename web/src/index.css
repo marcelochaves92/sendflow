@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #333333;
+  --color-accent: #fbde09;
+  --color-text: #faf9f3;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #333333;
+}

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+.env.local
+web/.env
+*.log
+.DS_Store
+
+# Firebase (cada dev mantém o projeto local)
+.firebaserc
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+database-debug.log
+
+# Functions
+functions/lib/
+
+# Vite
+web/dist/

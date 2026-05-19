@@ -1,0 +1,66 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isOwnerOnCreate() {
+      return isAuthenticated() && request.auth.uid == request.resource.data.userId;
+    }
+
+    function hasValidTimestamps() {
+      return request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /connections/{connectionId} {
+      allow read: if isOwner();
+      allow create: if isOwnerOnCreate()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && hasValidTimestamps();
+      allow update: if isOwner()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+      allow delete: if isOwner();
+    }
+
+    match /contacts/{contactId} {
+      allow read: if isOwner();
+      allow create: if isOwnerOnCreate()
+        && request.resource.data.connectionId is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && hasValidTimestamps();
+      allow update: if isOwner()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.connectionId == resource.data.connectionId;
+      allow delete: if isOwner();
+    }
+
+    match /messages/{messageId} {
+      allow read: if isOwner();
+      allow create: if isOwnerOnCreate()
+        && request.resource.data.connectionId is string
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.contactIds is list
+        && request.resource.data.contactIds.size() > 0
+        && request.resource.data.status in ['scheduled', 'sent']
+        && hasValidTimestamps();
+      allow update: if isOwner()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.connectionId == resource.data.connectionId;
+      allow delete: if isOwner();
+    }
+  }
+}
